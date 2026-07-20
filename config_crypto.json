@@ -1,0 +1,120 @@
+{
+    "coins": [
+        {
+            "symbol": "BTCUSDT",
+            "name": "Bitcoin"
+        }
+    ],
+    "refresh_interval": 15,
+    "bg_opacity": 0.74,
+    "bg_color": "#121212",
+    "font_size": 14,
+    "alerts": [],
+    "top_coins_cache": [
+        {
+            "symbol": "BTCUSDT",
+            "name": "BTC",
+            "volume": 1194063867.71572
+        },
+        {
+            "symbol": "CHIPUSDT",
+            "name": "CHIP",
+            "volume": 1100251590.58826
+        },
+        {
+            "symbol": "ETHUSDT",
+            "name": "ETH",
+            "volume": 589742119.864668
+        },
+        {
+            "symbol": "SOLUSDT",
+            "name": "SOL",
+            "volume": 296933079.57011
+        },
+        {
+            "symbol": "XRPUSDT",
+            "name": "XRP",
+            "volume": 181683500.60994
+        },
+        {
+            "symbol": "DOGEUSDT",
+            "name": "DOGE",
+            "volume": 169945404.45831
+        },
+        {
+            "symbol": "USD1USDT",
+            "name": "USD1",
+            "volume": 167719951.7283
+        },
+        {
+            "symbol": "ZECUSDT",
+            "name": "ZEC",
+            "volume": 164538756.13054
+        },
+        {
+            "symbol": "BNBUSDT",
+            "name": "BNB",
+            "volume": 152852259.46666
+        },
+        {
+            "symbol": "SPKUSDT",
+            "name": "SPK",
+            "volume": 92861100.547127
+        },
+        {
+            "symbol": "FDUSDUSDT",
+            "name": "FDUSD",
+            "volume": 89545057.6639
+        },
+        {
+            "symbol": "SUIUSDT",
+            "name": "SUI",
+            "volume": 77896703.37005
+        },
+        {
+            "symbol": "INJUSDT",
+            "name": "INJ",
+            "volume": 64227962.76959
+        },
+        {
+            "symbol": "SAGAUSDT",
+            "name": "SAGA",
+            "volume": 62576688.300913
+        },
+        {
+            "symbol": "RLUSDUSDT",
+            "name": "RLUSD",
+            "volume": 50067874.2735
+        },
+        {
+            "symbol": "TONUSDT",
+            "name": "TON",
+            "volume": 49353126.68668
+        },
+        {
+            "symbol": "LINKUSDT",
+            "name": "LINK",
+            "volume": 47295664.8752
+        },
+        {
+            "symbol": "NEARUSDT",
+            "name": "NEAR",
+            "volume": 46486585.8485
+        },
+        {
+            "symbol": "COSUSDT",
+            "name": "COS",
+            "volume": 33043455.7358867
+        },
+        {
+            "symbol": "TAOUSDT",
+            "name": "TAO",
+            "volume": 32201498.35551
+        }
+    ],
+    "window_x": 3445,
+    "window_y": -1057,
+    "visible_coins": [
+        "BTCUSDT"
+    ]
+}
