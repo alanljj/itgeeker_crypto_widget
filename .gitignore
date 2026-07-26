@@ -1,3 +1,10 @@
+# ai
+.codegraph/
+.omo/
+.workbuddy/
+implementation_plan_*.md
+CLAUDE.md
+
 #js
 node_modules
 
@@ -9,8 +16,11 @@ Desktop.ini
 # My configurations:
 __pycache__/
 *.py[cod]
-/.venv
-/.pytest_cache
+.venv/
+.pyenv/
+.pytest_cache/
+*.spec
+openwiki/
 
 # C extensions
 *.so
