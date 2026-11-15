@@ -2,6 +2,7 @@
 .codegraph/
 .omo/
 .workbuddy/
+graphify-out/
 implementation_plan_*.md
 /doc/
 tests/
