@@ -1,4 +1,7 @@
-import winreg
+try:
+    import winreg
+except ImportError:
+    winreg = None
 import os
 import sys
 
@@ -16,6 +19,8 @@ def get_exe_path():
 
 def is_enabled() -> bool:
     """Check if the autostart registry entry exists."""
+    if winreg is None:
+        return False
     try:
         key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, REG_PATH, 0, winreg.KEY_READ)
         try:
@@ -32,6 +37,8 @@ def is_enabled() -> bool:
 
 def enable():
     """Add the application to Windows startup registry."""
+    if winreg is None:
+        return
     exe = get_exe_path()
     # Use start "" to avoid console flashing
     cmd = f'"{exe}"'
@@ -47,6 +54,8 @@ def enable():
 
 def disable():
     """Remove the application from Windows startup registry."""
+    if winreg is None:
+        return
     try:
         key = winreg.OpenKey(
             winreg.HKEY_CURRENT_USER, REG_PATH, 0, winreg.KEY_SET_VALUE
