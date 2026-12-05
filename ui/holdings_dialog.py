@@ -18,6 +18,9 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QColor
 import requests
 
+from core.config import resolve_emphasized_font_weight, resolve_font_size
+from ui.ui_style import apply_dialog_style, apply_messagebox_style, create_font
+
 
 class HoldingsDialog(QDialog):
     coins_changed = Signal()
@@ -25,18 +28,18 @@ class HoldingsDialog(QDialog):
     def __init__(self, holdings_manager, config_manager, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Manage Holdings")
-        self.resize(750, 500)
 
         self.manager = holdings_manager
         self.config = config_manager
         self.current_prices = {}
 
+        fs = resolve_font_size(self.config)
+        self.resize(max(750, round(fs * 54)), max(500, round(fs * 34)))
+
         layout = QVBoxLayout(self)
 
         self.summary_label = QLabel()
-        self.summary_label.setStyleSheet(
-            "font-weight: bold; font-size: 14px; padding: 5px;"
-        )
+        self.summary_label.setStyleSheet("padding: 5px;")
         layout.addWidget(self.summary_label)
 
         self.table = QTableWidget(0, 10)
@@ -84,6 +87,12 @@ class HoldingsDialog(QDialog):
         btn_layout.addStretch()
         btn_layout.addWidget(btn_save)
         layout.addLayout(btn_layout)
+
+        apply_dialog_style(self, self.config)
+        bold_weight = resolve_emphasized_font_weight(
+            self.config.get("font_weight", "normal")
+        )
+        self.summary_label.setFont(create_font(fs, bold_weight))
 
         self.load_data()
 
@@ -167,7 +176,8 @@ class HoldingsDialog(QDialog):
 
         add_dialog = QDialog(self)
         add_dialog.setWindowTitle("Add Holding")
-        add_dialog.resize(420, 220)
+        fs = resolve_font_size(self.config)
+        add_dialog.setMinimumWidth(max(380, round(fs * 26)))
         dl = QVBoxLayout(add_dialog)
 
         dl.addWidget(QLabel("Select Coin:"))
@@ -205,6 +215,9 @@ class HoldingsDialog(QDialog):
 
         btn_ok.clicked.connect(add_dialog.accept)
         btn_cancel.clicked.connect(add_dialog.reject)
+
+        apply_dialog_style(add_dialog, self.config)
+        add_dialog.adjustSize()
 
         if add_dialog.exec() == QDialog.DialogCode.Accepted:
             sym = coin_combo.currentData()
@@ -247,7 +260,8 @@ class HoldingsDialog(QDialog):
 
         edit_dialog = QDialog(self)
         edit_dialog.setWindowTitle(f"Edit {sym}")
-        edit_dialog.resize(350, 220)
+        fs = resolve_font_size(self.config)
+        edit_dialog.setMinimumWidth(max(340, round(fs * 24)))
         dl = QVBoxLayout(edit_dialog)
 
         dl.addWidget(QLabel("Amount Owned:"))
@@ -278,6 +292,9 @@ class HoldingsDialog(QDialog):
         btn_ok.clicked.connect(edit_dialog.accept)
         btn_cancel.clicked.connect(edit_dialog.reject)
 
+        apply_dialog_style(edit_dialog, self.config)
+        edit_dialog.adjustSize()
+
         if edit_dialog.exec() == QDialog.DialogCode.Accepted:
             self._update_holding(sym, amount_input.value(), cost_input.value())
 
@@ -304,15 +321,20 @@ class HoldingsDialog(QDialog):
         sym = self.table.item(row, 0).text()
 
         # 确认弹窗
-        reply = QMessageBox.question(
-            self,
-            "Confirm Remove",
+        msg_box = QMessageBox(self)
+        msg_box.setIcon(QMessageBox.Icon.Question)
+        msg_box.setWindowTitle("Confirm Remove")
+        msg_box.setText(
             f"Are you sure you want to remove <b>{sym}</b>?<br>"
-            f"This will also remove it from the widget display.",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
+            f"This will also remove it from the widget display."
         )
-        if reply != QMessageBox.StandardButton.Yes:
+        msg_box.setTextFormat(Qt.TextFormat.RichText)
+        msg_box.setStandardButtons(
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+        )
+        msg_box.setDefaultButton(QMessageBox.StandardButton.No)
+        apply_messagebox_style(msg_box, self.config)
+        if msg_box.exec() != QMessageBox.StandardButton.Yes:
             return
 
         # 从持仓数据中删除
