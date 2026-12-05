@@ -11,6 +11,77 @@ def get_user_config_dir():
     return config_dir
 
 
+# Font weight options: (config_key, display_label, CSS/Qt numeric weight)
+FONT_WEIGHT_OPTIONS = [
+    ("light", "Light (300)", 300),
+    ("normal", "Normal (400)", 400),
+    ("medium", "Medium (500)", 500),
+    ("semibold", "SemiBold (600)", 600),
+    ("bold", "Bold (700)", 700),
+]
+
+_FONT_WEIGHT_MAP = {key: value for key, _, value in FONT_WEIGHT_OPTIONS}
+
+
+def _cfg_get(cfg, key, default=None):
+    """Read a key from either a ConfigManager instance or a plain dict."""
+    if cfg is None:
+        return default
+    if hasattr(cfg, "get"):
+        val = cfg.get(key)
+        return default if val is None else val
+    return default
+
+
+def resolve_font_size(cfg, default: int = 14) -> int:
+    """Resolve and clamp configured font size (8..32 px)."""
+    if isinstance(cfg, (int, float)):
+        raw = cfg
+    else:
+        raw = _cfg_get(cfg, "font_size", default)
+    try:
+        size = int(raw)
+    except (TypeError, ValueError):
+        size = default
+    return max(8, min(32, size))
+
+
+def resolve_font_weight(weight_key: object) -> int:
+    """Resolve configured font weight key or number to CSS/Qt weight (100..900)."""
+    if isinstance(weight_key, int):
+        return max(100, min(900, weight_key))
+    if isinstance(weight_key, str):
+        key = weight_key.strip().lower()
+        if key in _FONT_WEIGHT_MAP:
+            return _FONT_WEIGHT_MAP[key]
+        if key.isdigit():
+            return max(100, min(900, int(key)))
+    return 400
+
+
+def resolve_emphasized_font_weight(weight_key: object) -> int:
+    """Compute emphasized weight for titles/prices relative to base weight."""
+    base = resolve_font_weight(weight_key)
+    if base <= 300:
+        return 400
+    if base <= 600:
+        return 700
+    return min(900, base + 100)
+
+
+def resolve_bg_opacity(cfg, default: float = 0.85) -> float:
+    """Resolve background opacity as a float in [0.1, 1.0]."""
+    raw = _cfg_get(cfg, "bg_opacity", default)
+    try:
+        val = float(raw)
+    except (TypeError, ValueError):
+        val = default
+    if val > 1.0:
+        # Support 0..100 or 0..255 style values defensively
+        val = val / 255.0 if val > 100.0 else val / 100.0
+    return max(0.1, min(1.0, val))
+
+
 class ConfigManager:
     def __init__(self, config_path=None):
         if config_path is None:
@@ -28,10 +99,18 @@ class ConfigManager:
             "bg_opacity": 0.85,
             "bg_color": "#121212",
             "font_size": 14,
+            "font_weight": "normal",
             "alerts": [],
             "top_coins_cache": [],
             "window_x": 100,
             "window_y": 100,
+            "window_width": None,
+            "window_height": None,
+            "window_monitor_id": None,
+            "window_monitor_name": None,
+            "window_rel_x": None,
+            "window_rel_y": None,
+            "always_on_top": False,
             "visible_coins": [],
         }
         self.config = self._migrate_and_load()
@@ -75,11 +154,16 @@ class ConfigManager:
         with open(self.config_path, "w", encoding="utf-8") as f:
             json.dump(self.config, f, indent=4)
 
-    def get(self, key):
-        return self.config.get(key)
+    def get(self, key, default=None):
+        return self.config.get(key, default)
 
     def set(self, key, value):
         self.config[key] = value
+        self.save()
+
+    def set_many(self, updates: dict):
+        """Update multiple config keys and persist once."""
+        self.config.update(updates)
         self.save()
 
     def add_coin(self, symbol, name):

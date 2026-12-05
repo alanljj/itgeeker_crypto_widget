@@ -7,6 +7,7 @@ from core.config import ConfigManager
 from core.csv_manager import HoldingsManager
 from core.data_fetcher import DataFetcher
 from ui.main_window import MainWindow
+from ui.ui_style import apply_app_font
 
 
 def main():
@@ -17,6 +18,7 @@ def main():
 
     # Load settings and core features
     config_mgr = ConfigManager()
+    apply_app_font(config_mgr)
 
     visible = config_mgr.get("visible_coins")
     if not visible or not isinstance(visible, list):
