@@ -1,0 +1,145 @@
+# -*- coding: utf-8 -*-
+"""打包脚本：归档上一版 EXE 后调用 PyInstaller 构建新版本。
+
+用法:
+    uv run --extra build python build.py   # 推荐（自动装 PyInstaller）
+    python build.py                        # 需自行安装 PyInstaller
+    python build.py --no-archive           # 只打包，不归档上一版
+
+打包产物:
+    dist/ITGeekerCryptoWidget.exe            ← 最新构建
+    dist/ITGeekerCryptoWidget_v{版本号}.exe  ← 上一版归档（自动重命名保留）
+"""
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+DIST_DIR = ROOT / "dist"
+APP_NAME = "ITGeekerCryptoWidget"
+EXE_NAME = APP_NAME + ".exe"
+SPEC_FILE = ROOT / "ITGeekerCryptoWidget.spec"
+VERSION_FILE = ROOT / "version_info.txt"
+APP_ICON = ROOT / "assets" / "app_icon.png"
+VERSION_MARKER = DIST_DIR / ".last_build_version"
+
+
+def parse_version() -> str:
+    """从 version_info.txt 解析版本号（如 1.3.0.0），失败返回空串。"""
+    try:
+        text = VERSION_FILE.read_text(encoding="utf-8")
+    except OSError:
+        return ""
+    m = re.search(r"FileVersion',\s*u'([\d.]+)'", text)
+    if m:
+        return m.group(1)
+    m = re.search(
+        r"filevers=\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)", text
+    )
+    if m:
+        return ".".join(m.groups())
+    return ""
+
+
+def archive_previous_exe():
+    """把 dist 中上一版 EXE 重命名为「原文件名_v版本号.exe」保留。
+
+    归档版本号优先取上次构建写入的 dist/.last_build_version（即该 EXE 的
+    真实版本），缺失时退回 version_info.txt；同版本重复打包时追加时间戳，
+    避免覆盖已归档文件。返回归档文件名，无旧 EXE 时返回 None。
+    """
+    old_exe = DIST_DIR / EXE_NAME
+    if not old_exe.exists():
+        return None
+
+    version = ""
+    if VERSION_MARKER.exists():
+        version = VERSION_MARKER.read_text(encoding="utf-8").strip()
+    if not version:
+        version = parse_version()
+    if not version:
+        version = "unknown"
+
+    target = DIST_DIR / f"{APP_NAME}_v{version}.exe"
+    if target.exists():
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        target = DIST_DIR / f"{APP_NAME}_v{version}_{stamp}.exe"
+    old_exe.rename(target)
+    return target.name
+
+
+def record_build_version(version: str) -> None:
+    """记录本次构建版本，供下次归档命名使用。"""
+    DIST_DIR.mkdir(parents=True, exist_ok=True)
+    VERSION_MARKER.write_text(version or "unknown", encoding="utf-8")
+
+
+def build_exe() -> int:
+    """调用 PyInstaller 打包；优先使用 .spec，缺失时按等效参数回退。"""
+    try:
+        import PyInstaller  # noqa: F401
+    except ImportError:
+        print("[错误] 未安装 PyInstaller，请先执行: uv pip install pyinstaller")
+        return 1
+
+    cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm"]
+    if SPEC_FILE.exists():
+        cmd.append(str(SPEC_FILE))
+        print(f"[i] 使用 spec 配置: {SPEC_FILE.name}")
+    else:
+        print(f"[!] 未找到 {SPEC_FILE.name}，改用等效命令行参数打包")
+        cmd += [
+            "--onefile",
+            "--windowed",
+            "--clean",
+            "--name", APP_NAME,
+            "--add-data", f"{ROOT / 'assets'}{os.pathsep}assets",
+            "--hidden-import", "PySide6",
+            "--hidden-import", "requests",
+        ]
+        if APP_ICON.exists():
+            cmd += ["--icon", str(APP_ICON)]
+        if VERSION_FILE.exists():
+            cmd += ["--version-file", str(VERSION_FILE)]
+        cmd.append(str(ROOT / "main.py"))
+    return subprocess.call(cmd, cwd=str(ROOT))
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="打包 ITGeeker Crypto Widget EXE（自动归档上一版）"
+    )
+    parser.add_argument(
+        "--no-archive", action="store_true", help="跳过归档上一版 EXE"
+    )
+    args = parser.parse_args()
+
+    version = parse_version()
+    print(f"[i] 当前版本: {version or '(未知)'}")
+
+    if not args.no_archive:
+        archived = archive_previous_exe()
+        if archived:
+            print(f"[✓] 上一版已归档: dist/{archived}")
+        else:
+            print("[i] dist/ 中没有上一版 EXE，跳过归档")
+    else:
+        print("[i] --no-archive: 跳过归档")
+
+    code = build_exe()
+    if code != 0:
+        print(f"[错误] PyInstaller 打包失败 (exit={code})")
+        return code
+
+    record_build_version(version)
+    print(f"[✓] 打包完成: dist/{EXE_NAME}（版本 {version or '未知'}）")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

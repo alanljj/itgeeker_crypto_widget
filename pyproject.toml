@@ -10,3 +10,7 @@ dependencies = [
     "pyside6-essentials>=6.12,<7",
     "requests>=2.32,<3",
 ]
+
+[project.optional-dependencies]
+# 打包依赖：uv run --extra build python build.py
+build = ["pyinstaller>=6"]

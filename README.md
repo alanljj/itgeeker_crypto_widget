@@ -187,6 +187,7 @@ python main.py
 ```text
 itgeeker_crypto_widget/
 ├── main.py                       # 应用入口：装配 Config / Holdings / DataFetcher / MainWindow
+├── build.py                      # 打包脚本：归档上一版 EXE + PyInstaller 构建
 ├── core/                         # 核心逻辑层
 │   ├── data_fetcher.py           # QThread 异步拉取行情、汇率、Sparkline
 │   ├── config.py                 # 配置管理器：默认配置、迁移、Top 币种缓存
@@ -218,16 +219,24 @@ itgeeker_crypto_widget/
 ## 🏗️ 自行打包 EXE
 
 ```bash
-# 1. 安装 PyInstaller
-pip install pyinstaller
-
-# 2. 执行打包（使用项目自带的 .spec 配置）
-pyinstaller ITGeekerCryptoWidget.spec
-
-# 3. 取产物
-# dist/ITGeekerCryptoWidget.exe   ← 单文件 EXE
-# build/ITGeekerCryptoWidget/     ← 中间构建目录
+# 一键打包（自动归档上一版 EXE，再构建新版本）
+uv run --extra build python build.py
+# 或已安装 PyInstaller 时：python build.py
 ```
+
+打包脚本自动完成：
+
+1. 🗂️ 若 `dist/` 中存在上一版 `ITGeekerCryptoWidget.exe`，重命名归档为 `ITGeekerCryptoWidget_v{版本号}.exe`（如 `ITGeekerCryptoWidget_v1.3.0.0.exe`）。版本号取自上次构建记录，与 EXE 实际版本一致；同版本重复打包自动追加时间戳，不会互相覆盖。
+2. 📦 调用 PyInstaller 构建新版本：存在 `ITGeekerCryptoWidget.spec` 时优先使用，缺失时按等效命令行参数回退。
+3. 🏷️ 构建成功后记录当前版本号，供下次归档命名。
+
+不需要归档时可用 `python build.py --no-archive`。
+
+打包产物：
+
+- `dist/ITGeekerCryptoWidget.exe` —— 最新构建
+- `dist/ITGeekerCryptoWidget_v*.exe` —— 历史版本归档
+- `build/ITGeekerCryptoWidget/` —— 中间构建目录
 
 打包产物特性：
 

@@ -119,4 +119,12 @@ A：拖动窗口边缘自由缩放，或在设置中调整 Font Size；勾选 Au
 
 ## 9. 打包自己的 EXE
 
-参见 README 的「自行打包 EXE」一节（PyInstaller + UPX，产出单文件无控制台 EXE）。
+安装 PyInstaller 后运行打包脚本：
+
+```powershell
+uv run --extra build python build.py
+```
+
+- 上一版 `dist/ITGeekerCryptoWidget.exe` 会自动重命名归档为 `ITGeekerCryptoWidget_v{版本号}.exe`，历史版本得以保留
+- 随后构建新版本，产物为 `dist/ITGeekerCryptoWidget.exe`
+- 更多细节见 README「自行打包 EXE」一节
