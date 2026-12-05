@@ -146,6 +146,11 @@ class SettingsDialog(QDialog):
         self._on_auto_size_toggled(is_auto_size)
         ul.addRow("Window Size:", size_v)
 
+        # Edge Snap
+        self.chk_snap_edges = QCheckBox("Snap window to screen edges")
+        self.chk_snap_edges.setChecked(bool(self.config.get("snap_to_edges", True)))
+        ul.addRow("Edge Snap:", self.chk_snap_edges)
+
         layout.addWidget(ui_group)
 
         # Startup Settings
@@ -215,6 +220,7 @@ class SettingsDialog(QDialog):
                 "font_weight": self.combo_font_weight.currentData() or "normal",
                 "window_width": win_w,
                 "window_height": win_h,
+                "snap_to_edges": self.chk_snap_edges.isChecked(),
             }
         )
 

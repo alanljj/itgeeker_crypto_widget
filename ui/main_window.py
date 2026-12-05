@@ -14,15 +14,21 @@ from PySide6.QtGui import QIcon, QPainter, QColor, QPen, QGuiApplication
 
 from core.config import resolve_bg_opacity, resolve_font_size
 from core.window_position import (
+    MIN_VISIBLE_PX,
     PBT_APMRESUMEAUTOMATIC,
     PBT_APMRESUMESUSPEND,
     PBT_APMSUSPEND,
+    SNAP_THRESHOLD_PX,
     SPI_SETWORKAREA,
     WM_DISPLAYCHANGE,
     WM_POWERBROADCAST,
     WM_SETTINGCHANGE,
     WindowPositionManager,
+    clamp_window_position,
     extract_win32_message_id,
+    qt_screen_bounds,
+    snap_position_to_edges,
+    union_bounds,
 )
 from .coin_card import CoinCard
 from .settings_dialog import SettingsDialog
@@ -509,6 +515,17 @@ class MainWindow(QWidget):
             self.unsetCursor()
         super().leaveEvent(event)
 
+    def _resolve_drag_position(self, x: int, y: int) -> tuple[int, int]:
+        """对拖拽目标位置执行贴边吸附与虚拟桌面边界安全钳制。"""
+        areas = qt_screen_bounds()
+        desktop = union_bounds(areas)
+        if desktop is None:
+            return x, y
+        width, height = self.width(), self.height()
+        if bool(self.config.get("snap_to_edges", True)):
+            x, y = snap_position_to_edges(x, y, width, height, areas, SNAP_THRESHOLD_PX)
+        return clamp_window_position(x, y, width, height, desktop, MIN_VISIBLE_PX)
+
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
             local_pos = event.position().toPoint()
@@ -546,7 +563,8 @@ class MainWindow(QWidget):
             return
 
         if self.is_dragging and (event.buttons() & Qt.MouseButton.LeftButton):
-            self.move(event.globalPosition().toPoint() - self.drag_pos)
+            target = event.globalPosition().toPoint() - self.drag_pos
+            self.move(*self._resolve_drag_position(target.x(), target.y()))
             return
 
         self._update_cursor_for_edges(self._hit_test_edges(event.position().toPoint()))

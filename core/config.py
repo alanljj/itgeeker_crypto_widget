@@ -111,6 +111,7 @@ class ConfigManager:
             "window_rel_x": None,
             "window_rel_y": None,
             "always_on_top": False,
+            "snap_to_edges": True,
             "visible_coins": [],
         }
         self.config = self._migrate_and_load()

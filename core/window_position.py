@@ -115,6 +115,120 @@ def find_target_monitor(
 
 
 # ---------------------------------------------------------------------------
+# 贴边吸附与防拖出安全边界（纯逻辑，不依赖 UI，可独立测试）
+# ---------------------------------------------------------------------------
+
+SNAP_THRESHOLD_PX = 24
+"""窗口边缘距屏幕边缘多少像素以内触发吸附。"""
+
+MIN_VISIBLE_PX = 60
+"""拖拽/恢复后窗口必须保留在屏幕边界内的最小像素，保证窗口永远可被找回。"""
+
+# Bounds 约定：(left, top, right_exclusive, bottom_exclusive)
+Bounds = tuple[int, int, int, int]
+
+
+def monitor_bounds(monitor: MonitorInfo) -> Bounds:
+    """将 MonitorInfo 的工作区转为 (left, top, right_excl, bottom_excl)。"""
+    return (
+        monitor.work_left,
+        monitor.work_top,
+        monitor.work_left + monitor.work_width,
+        monitor.work_top + monitor.work_height,
+    )
+
+
+def union_bounds(areas: list[Bounds]) -> Optional[Bounds]:
+    """多块屏幕工作区的外接盒（虚拟桌面）；列表为空时返回 None。"""
+    if not areas:
+        return None
+    return (
+        min(a[0] for a in areas),
+        min(a[1] for a in areas),
+        max(a[2] for a in areas),
+        max(a[3] for a in areas),
+    )
+
+
+def clamp_window_position(
+    x: int,
+    y: int,
+    width: int,
+    height: int,
+    bounds: Bounds,
+    min_visible: int = MIN_VISIBLE_PX,
+) -> tuple[int, int]:
+    """限制窗口坐标，使窗口至少 min_visible 像素落在 bounds 内。
+
+    允许窗口越界伸出 (边长 - min_visible)，防止被完全拖出屏幕后无法找回。
+    """
+    b_left, b_top, b_right, b_bottom = bounds
+    overhang_x = max(0, width - min_visible)
+    overhang_y = max(0, height - min_visible)
+    x = max(x, b_left - overhang_x)
+    x = min(x, b_right - min_visible)
+    y = max(y, b_top - overhang_y)
+    y = min(y, b_bottom - min_visible)
+    return x, y
+
+
+def snap_position_to_edges(
+    x: int,
+    y: int,
+    width: int,
+    height: int,
+    areas: list[Bounds],
+    threshold: int = SNAP_THRESHOLD_PX,
+) -> tuple[int, int]:
+    """窗口边缘贴近某屏幕边缘时吸附之，否则原样返回。
+
+    活动屏幕按窗口中心点判定；中心不在任何屏幕内时取距中心最近的屏幕。
+    水平与垂直方向独立吸附，拖到角落时两个方向同时贴合。
+    """
+    if not areas:
+        return x, y
+
+    cx, cy = x + width // 2, y + height // 2
+    active: Optional[Bounds] = None
+    for area in areas:
+        if area[0] <= cx < area[2] and area[1] <= cy < area[3]:
+            active = area
+            break
+    if active is None:
+        active = min(
+            areas,
+            key=lambda a: max(a[0] - cx, 0, cx - (a[2] - 1)) ** 2
+            + max(a[1] - cy, 0, cy - (a[3] - 1)) ** 2,
+        )
+
+    a_left, a_top, a_right, a_bottom = active
+    nx, ny = x, y
+
+    if abs(x - a_left) <= threshold:
+        nx = a_left
+    elif abs((x + width) - a_right) <= threshold:
+        nx = a_right - width
+
+    if abs(y - a_top) <= threshold:
+        ny = a_top
+    elif abs((y + height) - a_bottom) <= threshold:
+        ny = a_bottom - height
+
+    return nx, ny
+
+
+def qt_screen_bounds() -> list[Bounds]:
+    """所有屏幕工作区边界列表（Qt 逻辑坐标）。"""
+    result: list[Bounds] = []
+    for screen in QGuiApplication.screens():
+        geo = screen.availableGeometry()
+        result.append(
+            (geo.left(), geo.top(), geo.left() + geo.width(), geo.top() + geo.height())
+        )
+    return result
+
+
+# ---------------------------------------------------------------------------
 # Win32 原生结构体与 API 绑定
 # ---------------------------------------------------------------------------
 
@@ -440,6 +554,14 @@ class WindowPositionManager:
             return True
         return False
 
+    def _window_size(self, widget) -> tuple[int, int]:
+        """窗口尺寸，与恢复目标同一坐标系（Win32 为物理像素，其余为逻辑像素）。"""
+        if self._is_win32_active():
+            rect = win32_get_window_rect(int(widget.winId()))
+            if rect is not None:
+                return max(1, rect[2] - rect[0] + 1), max(1, rect[3] - rect[1] + 1)
+        return max(1, int(widget.width())), max(1, int(widget.height()))
+
     def restore_position(self, widget, config_mgr) -> RestoreOutcome:
         """根据硬件标识与相对比例坐标恢复窗口位置；目标屏暂未就绪时不覆盖配置。"""
         saved_id = config_mgr.get("window_monitor_id")
@@ -462,6 +584,12 @@ class WindowPositionManager:
 
             target_x, target_y = resolve_absolute_position(
                 float(rel_x), float(rel_y), target_mon
+            )
+            # 安全校验：屏幕分辨率/工作区变化后，陈旧相对坐标可能把窗口
+            # 推出可见区域，恢复前钳制回目标屏工作区内。
+            win_w, win_h = self._window_size(widget)
+            target_x, target_y = clamp_window_position(
+                target_x, target_y, win_w, win_h, monitor_bounds(target_mon)
             )
             self.move_window_native(widget, target_x, target_y)
             return RestoreOutcome(
