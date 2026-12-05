@@ -39,7 +39,7 @@
 | Emoji | 特性 | 简述 |
 | :---: | :--- | :--- |
 | 📊 | **实时行情卡片** | 每张卡片 160×160，包含币种名、当前价、24 小时涨跌幅、Sparkline 迷你走势 |
-| 💱 | **USD/RMB 双币种** | 一键切换显示单位，汇率基于新浪财经实时换算，含 USDT 稳定币特例 |
+| 💱 | **USD/RMB 双币种** | 按币种符号自动显示美元或人民币价格，汇率基于新浪财经实时换算，含 USDT 稳定币特例 |
 | 📈 | **24h Sparkline 自绘** | 最近 24 小时 1h K 线收盘价，Qt `QPainter` 自定义绘制，涨绿跌红 |
 | 💰 | **CSV 持仓管理** | 维护持仓数量与平均成本，自动计算市值、盈亏金额、盈亏百分比、占比 |
 | 🔔 | **价格预警通知** | 上下限阈值突破时，Windows 原生 Toast 推送，无需第三方依赖 |
@@ -128,7 +128,6 @@ python main.py
 | 你想做的事 | 操作路径 |
 | :--- | :--- |
 | 添加新币种 | 右键 → **Manage Holdings** → **Add Holding** |
-| 切换 USD/RMB | 点击卡片顶部的 **USD / RMB** 标签 |
 | 修改刷新频率 | 右键 → **Settings** → **Refresh Interval** |
 | 调节透明度 | 右键 → **Settings** → **Background Opacity** |
 | 开关贴边吸附 | 右键 → **Settings** → **Edge Snap** |
@@ -180,13 +179,6 @@ python main.py
   ]
 }
 ```
-
-### 环境变量（可选）
-
-| 变量名 | 说明 | 默认值 |
-| :--- | :--- | :--- |
-| `ITGEEKER_CONFIG_DIR` | 自定义配置目录 | `~/itgeeker_widget_config/` |
-| `ITGEEKER_PROXY` | 网络代理（HTTP 代理） | 无 |
 
 ---
 
