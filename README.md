@@ -60,7 +60,7 @@
 
 <div align="center">
 
-![ITGeeker Crypto Widget 桌面效果](screenshot.png)
+![ITGeeker Crypto Widget 桌面效果](static/screenshot.png)
 
 *BTC 主卡片 + USD/RMB 双币种模式 + Sparkline 24h 走势*
 
@@ -202,6 +202,8 @@ itgeeker_crypto_widget/
 ├── docs/                         # 项目文档：更新日志、使用手册、博客文章
 ├── assets/
 │   └── app_icon.png              # 应用图标（任务栏 + 托盘共用）
+├── static/                       # 静态图片素材
+│   └── screenshot.png            # 桌面效果截图（README 引用）
 ├── config_crypto.json            # 默认配置（首启动自动迁移至用户目录）
 ├── holdings.csv                  # 默认持仓文件
 ├── ITGeekerCryptoWidget.spec     # PyInstaller 打包配置
