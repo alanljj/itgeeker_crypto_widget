@@ -11,7 +11,7 @@
 [![GUI](https://img.shields.io/badge/GUI-PySide6-41CD52.svg)]()
 [![Build](https://img.shields.io/badge/build-PyInstaller-orange.svg)](ITGeekerCryptoWidget.spec)
 
-[🇨🇳 中文](./README.md) · [📦 Gitee](https://gitee.com/itgeeker/itgeeker_crypto_widget) · [🌐 作者主页](https://www.itgeeker.net)
+[🇨🇳 中文](./README.md) · [📦 Gitee](https://gitee.com/itgeeker/itgeeker_crypto_widget) · [📚 文档](./docs/README.md) · [🌐 作者主页](https://www.itgeeker.net)
 
 </div>
 
@@ -131,6 +131,7 @@ python main.py
 | 切换 USD/RMB | 点击卡片顶部的 **USD / RMB** 标签 |
 | 修改刷新频率 | 右键 → **Settings** → **Refresh Interval** |
 | 调节透明度 | 右键 → **Settings** → **Background Opacity** |
+| 开关贴边吸附 | 右键 → **Settings** → **Edge Snap** |
 | 开启开机自启 | 右键 → **Settings** → 勾选 **Start with Windows** |
 | 设置价格预警 | 编辑 `config_crypto.json` 的 `alerts` 列表 |
 | 一键退出 | 右键 → **Quit** |
@@ -198,12 +199,15 @@ itgeeker_crypto_widget/
 │   ├── data_fetcher.py           # QThread 异步拉取行情、汇率、Sparkline
 │   ├── config.py                 # 配置管理器：默认配置、迁移、Top 币种缓存
 │   ├── csv_manager.py            # CSV 持仓读写
+│   ├── window_position.py        # 多显示器位置记忆、贴边吸附与防拖出校验
 │   └── autostart.py              # Windows 注册表自启动开关
 ├── ui/                           # 界面层
-│   ├── main_window.py            # 主窗口：拖拽、右键菜单、托盘、信号连接
+│   ├── main_window.py            # 主窗口：拖拽、吸附、缩放、右键菜单、托盘
 │   ├── coin_card.py              # 币种卡片 + Sparkline 自绘
-│   ├── settings_dialog.py        # 刷新间隔 / 透明度 / 背景色 / 开机自启
-│   └── holdings_dialog.py        # 10 列持仓表、添加 / 编辑 / 删除 / 刷新价格
+│   ├── settings_dialog.py        # 刷新间隔 / 透明度 / 背景色 / 字号 / 窗口尺寸 / 开机自启
+│   ├── holdings_dialog.py        # 10 列持仓表、添加 / 编辑 / 删除 / 刷新价格
+│   └── ui_style.py               # 统一字体与暗色样式
+├── docs/                         # 项目文档：更新日志、使用手册、博客文章
 ├── assets/
 │   └── app_icon.png              # 应用图标（任务栏 + 托盘共用）
 ├── config_crypto.json            # 默认配置（首启动自动迁移至用户目录）
