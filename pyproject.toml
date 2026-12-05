@@ -4,4 +4,9 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    # Only QtCore/QtGui/QtWidgets are used; Essentials avoids the heavy
+    # WebEngine/Pdf modules pulled in by the full PySide6 metapackage.
+    "pyside6-essentials>=6.12,<7",
+    "requests>=2.32,<3",
+]
