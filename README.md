@@ -9,7 +9,7 @@
 [![Python](https://img.shields.io/badge/python-3.14+-blue.svg)](.python-version)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6.svg)]()
 [![GUI](https://img.shields.io/badge/GUI-PySide6-41CD52.svg)]()
-[![Build](https://img.shields.io/badge/build-PyInstaller-orange.svg)](ITGeekerCryptoWidget.spec)
+[![Build](https://img.shields.io/badge/build-PyInstaller-orange.svg)](build.py)
 
 [🇨🇳 中文](./README.md) · [📦 Gitee](https://gitee.com/itgeeker/itgeeker_crypto_widget) · [📚 文档](./docs/README.md) · [🌐 作者主页](https://www.itgeeker.net)
 
@@ -49,7 +49,7 @@
 | 🎨 | **个性化外观** | 自定义背景色、透明度（10%–100%）、刷新间隔（1–300 秒） |
 | 🚀 | **Top 20 热门币种** | 按 24h 成交量自动缓存 Binance 热门币列表，方便一键添加 |
 | ⚡ | **开机自启** | 设置中勾选，自动写入 `HKEY_CURRENT_USER\...\Run` 注册表项 |
-| 📦 | **一键打包 EXE** | 提供 `.spec` 配置文件，单文件 EXE 发行，UPX 压缩、版本信息完整 |
+| 📦 | **一键打包 EXE** | 提供 `build.py` 打包脚本，自动归档旧版、单文件 EXE 发行，UPX 压缩、版本信息完整 |
 | 🧵 | **异步数据线程** | `QThread` + Qt `Signal/Slot`，数据拉取与 UI 渲染完全解耦，不卡界面 |
 
 ---
@@ -202,12 +202,13 @@ itgeeker_crypto_widget/
 │   └── ui_style.py               # 统一字体与暗色样式
 ├── docs/                         # 项目文档：更新日志、使用手册、博客文章
 ├── assets/
-│   └── app_icon.png              # 应用图标（任务栏 + 托盘共用）
+│   ├── app_icon.png              # 应用图标（任务栏 + 托盘共用）
+│   └── app_icon.ico              # Windows 打包图标（多尺寸）
 ├── static/                       # 静态图片素材
 │   └── screenshot.png            # 桌面效果截图（README 引用）
 ├── config_crypto.json            # 默认配置（首启动自动迁移至用户目录）
 ├── holdings.csv                  # 默认持仓文件
-├── ITGeekerCryptoWidget.spec     # PyInstaller 打包配置
+├── build.py                      # PyInstaller 打包脚本（自动归档旧版 EXE）
 ├── version_info.txt              # Windows 文件版本信息
 ├── pyproject.toml                # 项目元数据
 ├── LICENSE                       # 木兰宽松许可证，第2版

@@ -27,7 +27,8 @@ APP_NAME = "ITGeekerCryptoWidget"
 EXE_NAME = APP_NAME + ".exe"
 SPEC_FILE = ROOT / "ITGeekerCryptoWidget.spec"
 VERSION_FILE = ROOT / "version_info.txt"
-APP_ICON = ROOT / "assets" / "app_icon.png"
+APP_ICON = ROOT / "assets" / "app_icon.ico"
+APP_ICON_PNG = ROOT / "assets" / "app_icon.png"
 VERSION_MARKER = DIST_DIR / ".last_build_version"
 
 
@@ -123,6 +124,16 @@ def archive_previous_exe():
     return target.name
 
 
+def resolve_icon() -> Path | None:
+    """返回 PyInstaller 可用图标：优先 ICO，其次 PNG（需 Pillow 自动转换）。"""
+    if APP_ICON.exists():
+        return APP_ICON
+    if APP_ICON_PNG.exists():
+        print("[!] 未找到 app_icon.ico，回退到 PNG（需要 Pillow 才能自动转换）")
+        return APP_ICON_PNG
+    return None
+
+
 def record_build_version(version: str) -> None:
     """记录本次构建版本，供下次归档命名使用。"""
     DIST_DIR.mkdir(parents=True, exist_ok=True)
@@ -168,8 +179,9 @@ def build_exe() -> int:
             "--hidden-import", "PySide6",
             "--hidden-import", "requests",
         ]
-        if APP_ICON.exists():
-            cmd += ["--icon", str(APP_ICON)]
+        icon = resolve_icon()
+        if icon:
+            cmd += ["--icon", str(icon)]
         if VERSION_FILE.exists():
             cmd += ["--version-file", str(VERSION_FILE)]
         cmd.append(str(ROOT / "main.py"))
