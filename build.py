@@ -5,6 +5,7 @@
     uv run --extra build python build.py   # 推荐（自动装 PyInstaller）
     python build.py                        # 需自行安装 PyInstaller
     python build.py --no-archive           # 只打包，不归档上一版
+    python build.py --spec                 # 使用本地 .spec（默认忽略）
 
 打包产物:
     dist/ITGeekerCryptoWidget.exe            ← 最新构建
@@ -156,20 +157,25 @@ def check_version_consistency() -> bool:
     return True
 
 
-def build_exe() -> int:
-    """调用 PyInstaller 打包；优先使用 .spec，缺失时按等效参数回退。"""
+def build_exe(use_spec: bool = False) -> int:
+    """调用 PyInstaller 打包；--spec 时使用本地 .spec，否则用等效参数。"""
     try:
         import PyInstaller  # noqa: F401
     except ImportError:
-        print("[错误] 未安装 PyInstaller，请先执行: uv pip install pyinstaller")
+        print("[错误] 未安装 PyInstaller，请使用: uv run --extra build python build.py")
         return 1
 
     cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm"]
-    if SPEC_FILE.exists():
+    if use_spec and SPEC_FILE.exists():
         cmd.append(str(SPEC_FILE))
         print(f"[i] 使用 spec 配置: {SPEC_FILE.name}")
     else:
-        print(f"[!] 未找到 {SPEC_FILE.name}，改用等效命令行参数打包")
+        if use_spec:
+            print(f"[!] 未找到 {SPEC_FILE.name}，改用等效命令行参数打包")
+        else:
+            if SPEC_FILE.exists():
+                print(f"[i] 检测到本地 {SPEC_FILE.name}，默认忽略；如需使用请加 --spec")
+            print("[i] 使用等效命令行参数打包")
         cmd += [
             "--onefile",
             "--windowed",
@@ -195,6 +201,11 @@ def main() -> int:
     parser.add_argument(
         "--no-archive", action="store_true", help="跳过归档上一版 EXE"
     )
+    parser.add_argument(
+        "--spec",
+        action="store_true",
+        help="使用本地 ITGeekerCryptoWidget.spec（默认忽略，避免旧配置覆盖）",
+    )
     args = parser.parse_args()
 
     version = parse_version()
@@ -212,7 +223,7 @@ def main() -> int:
     else:
         print("[i] --no-archive: 跳过归档")
 
-    code = build_exe()
+    code = build_exe(args.spec)
     if code != 0:
         print(f"[错误] PyInstaller 打包失败 (exit={code})")
         return code

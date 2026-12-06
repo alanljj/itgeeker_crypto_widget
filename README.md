@@ -228,7 +228,7 @@ uv run --extra build python build.py
 打包脚本自动完成：
 
 1. 🗂️ 若 `dist/` 中存在上一版 `ITGeekerCryptoWidget.exe`，重命名归档为 `ITGeekerCryptoWidget_v{版本号}.exe`（如 `ITGeekerCryptoWidget_v1.4.0.0.exe`）。版本号优先读取旧 EXE 自身的文件版本（在 Windows 上），读不到时回退到上次构建记录/`version_info.txt`；同版本重复打包自动追加时间戳，不会互相覆盖。
-2. 📦 调用 PyInstaller 构建新版本：存在 `ITGeekerCryptoWidget.spec` 时优先使用，缺失时按等效命令行参数回退。
+2. 📦 调用 PyInstaller 构建新版本：默认使用等效命令行参数（自动使用 `assets/app_icon.ico`）；本地存在旧的 `ITGeekerCryptoWidget.spec` 时默认忽略，确需使用请加 `--spec`。
 3. 🏷️ 构建成功后记录当前版本号，供下次归档命名。
 
 不需要归档时可用 `python build.py --no-archive`。
