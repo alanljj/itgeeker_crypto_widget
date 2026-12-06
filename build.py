@@ -48,19 +48,67 @@ def parse_version() -> str:
     return ""
 
 
+def _read_exe_version(exe: Path) -> str:
+    """读取 Windows EXE 文件属性中的真实版本号；非 Windows 或失败返回空串。"""
+    if os.name != "nt" or not exe.exists():
+        return ""
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        path = str(exe)
+        size = ctypes.windll.version.GetFileVersionInfoSizeW(path, None)
+        if not size:
+            return ""
+        buffer = ctypes.create_string_buffer(size)
+        if not ctypes.windll.version.GetFileVersionInfoW(path, 0, size, buffer):
+            return ""
+        pointer = ctypes.c_void_p()
+        length = wintypes.UINT()
+        if not ctypes.windll.version.VerQueryValueW(
+            buffer, "\\", ctypes.byref(pointer), ctypes.byref(length)
+        ):
+            return ""
+        if not pointer.value:
+            return ""
+
+        class VS_FIXEDFILEINFO(ctypes.Structure):
+            _fields_ = [
+                ("dwSignature", wintypes.DWORD),
+                ("dwStrucVersion", wintypes.DWORD),
+                ("dwFileVersionMS", wintypes.DWORD),
+                ("dwFileVersionLS", wintypes.DWORD),
+                ("dwProductVersionMS", wintypes.DWORD),
+                ("dwProductVersionLS", wintypes.DWORD),
+                ("dwFileFlagsMask", wintypes.DWORD),
+                ("dwFileFlags", wintypes.DWORD),
+                ("dwFileOS", wintypes.DWORD),
+                ("dwFileType", wintypes.DWORD),
+                ("dwFileSubtype", wintypes.DWORD),
+                ("dwFileDateMS", wintypes.DWORD),
+                ("dwFileDateLS", wintypes.DWORD),
+            ]
+
+        info = ctypes.cast(pointer, ctypes.POINTER(VS_FIXEDFILEINFO)).contents
+        ms, ls = info.dwFileVersionMS, info.dwFileVersionLS
+        return f"{ms >> 16}.{ms & 0xFFFF}.{ls >> 16}.{ls & 0xFFFF}"
+    except Exception:
+        return ""
+
+
 def archive_previous_exe():
     """把 dist 中上一版 EXE 重命名为「原文件名_v版本号.exe」保留。
 
-    归档版本号优先取上次构建写入的 dist/.last_build_version（即该 EXE 的
-    真实版本），缺失时退回 version_info.txt；同版本重复打包时追加时间戳，
-    避免覆盖已归档文件。返回归档文件名，无旧 EXE 时返回 None。
+    归档版本号优先读取上一版 EXE 自身的文件版本，失败时依次回退到
+    dist/.last_build_version 与 version_info.txt；同版本重复打包时追加
+    时间戳，避免覆盖已归档文件。返回归档文件名，无旧 EXE 时返回 None。
     """
     old_exe = DIST_DIR / EXE_NAME
     if not old_exe.exists():
         return None
 
-    version = ""
-    if VERSION_MARKER.exists():
+    version = _read_exe_version(old_exe)
+    if not version and VERSION_MARKER.exists():
         version = VERSION_MARKER.read_text(encoding="utf-8").strip()
     if not version:
         version = parse_version()
