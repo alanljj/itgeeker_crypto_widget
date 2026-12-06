@@ -5,7 +5,7 @@
 > 一款基于 Python + PySide6 的开源桌面加密货币行情小组件，把实时行情、24h 走势、持仓盈亏贴在你 Windows 桌面上。
 
 [![License](https://img.shields.io/badge/license-MulanPSL--2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.3.0.0-green.svg)](version_info.txt)
+[![Version](https://img.shields.io/badge/version-1.4.0.0-green.svg)](version_info.txt)
 [![Python](https://img.shields.io/badge/python-3.14+-blue.svg)](.python-version)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6.svg)]()
 [![GUI](https://img.shields.io/badge/GUI-PySide6-41CD52.svg)]()
@@ -106,7 +106,7 @@ pip install PySide6 requests
 2. 双击 `ITGeekerCryptoWidget.exe` 即可运行
 3. 首次运行会在 `~/itgeeker_widget_config/` 生成配置文件
 
-> 🍃 **打包说明**：EXE 已使用 PyInstaller + UPX 压缩，无控制台窗口（`console=False`），文件属性包含完整版本信息（v1.3.0.0）。
+> 🍃 **打包说明**：EXE 已使用 PyInstaller + UPX 压缩，无控制台窗口（`console=False`），文件属性包含完整版本信息（v1.4.0.0）。
 
 ### 3️⃣ 使用示例
 
@@ -226,7 +226,7 @@ uv run --extra build python build.py
 
 打包脚本自动完成：
 
-1. 🗂️ 若 `dist/` 中存在上一版 `ITGeekerCryptoWidget.exe`，重命名归档为 `ITGeekerCryptoWidget_v{版本号}.exe`（如 `ITGeekerCryptoWidget_v1.3.0.0.exe`）。版本号取自上次构建记录，与 EXE 实际版本一致；同版本重复打包自动追加时间戳，不会互相覆盖。
+1. 🗂️ 若 `dist/` 中存在上一版 `ITGeekerCryptoWidget.exe`，重命名归档为 `ITGeekerCryptoWidget_v{版本号}.exe`（如 `ITGeekerCryptoWidget_v1.4.0.0.exe`）。版本号取自上次构建记录，与 EXE 实际版本一致；同版本重复打包自动追加时间戳，不会互相覆盖。
 2. 📦 调用 PyInstaller 构建新版本：存在 `ITGeekerCryptoWidget.spec` 时优先使用，缺失时按等效命令行参数回退。
 3. 🏷️ 构建成功后记录当前版本号，供下次归档命名。
 
@@ -241,7 +241,7 @@ uv run --extra build python build.py
 打包产物特性：
 
 - ✅ 单文件 EXE，UPX 压缩
-- ✅ 包含版本信息（v1.3.0.0 / ITGeeker Crypto Widget）
+- ✅ 包含版本信息（v1.4.0.0 / ITGeeker Crypto Widget）
 - ✅ 应用图标注入（任务栏 + 托盘）
 - ✅ 无控制台窗口（GUI 程序）
 
@@ -347,7 +347,7 @@ git push origin feature/amazing-feature
 
 <div align="center">
 
-**作者**：[技术奇客 ITGeeker](https://www.itgeeker.net) · **版本**：v1.3.0.0 · **发布日期**：2026-07-26
+**作者**：[技术奇客 ITGeeker](https://www.itgeeker.net) · **版本**：v1.4.0.0 · **发布日期**：2026-12-06
 
 如果这个项目对你有帮助，欢迎 ⭐ Star 或在 Gitee 上点个赞 👍
 

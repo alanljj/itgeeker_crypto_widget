@@ -13,6 +13,7 @@ from PySide6.QtCore import Qt, QPoint, QRect, QEvent, QTimer
 from PySide6.QtGui import QIcon, QPainter, QColor, QPen, QGuiApplication
 
 from core.config import resolve_bg_opacity, resolve_font_size
+from core.version import __version__
 from core.window_position import (
     MIN_VISIBLE_PX,
     PBT_APMRESUMEAUTOMATIC,
@@ -393,7 +394,7 @@ class MainWindow(QWidget):
 
     def _update_tray_tooltip(self):
         """Build tray tooltip: app name + version + visible coin count."""
-        version = "v1.3.0.0"
+        version = f"v{__version__}"
         visible = self.config.get("visible_coins") or []
         coin_count = len(visible)
         tooltip = (
@@ -461,7 +462,7 @@ class MainWindow(QWidget):
         msg_box.setWindowTitle("About ITGeeker Crypto Widget")
         msg_box.setText(
             "<h3>ITGeeker Crypto Widget</h3>"
-            "<p>Version: v1.3.0.0</p>"
+            f"<p>Version: v{__version__}</p>"
             "<p>Author: <a style='color: #66b3ff;' href='https://www.itgeeker.net'>技术奇客ITGeeker.net</a></p>"
             "<p>A simple crypto price tracking widget.</p>"
         )

@@ -19,6 +19,8 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from core.version import __version__ as APP_VERSION
+
 ROOT = Path(__file__).resolve().parent
 DIST_DIR = ROOT / "dist"
 APP_NAME = "ITGeekerCryptoWidget"
@@ -30,7 +32,7 @@ VERSION_MARKER = DIST_DIR / ".last_build_version"
 
 
 def parse_version() -> str:
-    """从 version_info.txt 解析版本号（如 1.3.0.0），失败返回空串。"""
+    """从 version_info.txt 解析版本号（如 1.4.0.0），失败返回空串。"""
     try:
         text = VERSION_FILE.read_text(encoding="utf-8")
     except OSError:
@@ -79,6 +81,22 @@ def record_build_version(version: str) -> None:
     VERSION_MARKER.write_text(version or "unknown", encoding="utf-8")
 
 
+def check_version_consistency() -> bool:
+    """校验 core/version.py 与 version_info.txt 的版本号一致。"""
+    info_version = parse_version()
+    if not info_version:
+        print("[!] 未能从 version_info.txt 读取版本号，EXE 将缺少文件版本信息")
+        return True
+    if info_version != APP_VERSION:
+        print(
+            f"[错误] 版本号不一致: core/version.py={APP_VERSION}, "
+            f"version_info.txt={info_version}"
+        )
+        print("       请先同步版本号再打包。")
+        return False
+    return True
+
+
 def build_exe() -> int:
     """调用 PyInstaller 打包；优先使用 .spec，缺失时按等效参数回退。"""
     try:
@@ -121,6 +139,9 @@ def main() -> int:
 
     version = parse_version()
     print(f"[i] 当前版本: {version or '(未知)'}")
+
+    if not check_version_consistency():
+        return 1
 
     if not args.no_archive:
         archived = archive_previous_exe()
